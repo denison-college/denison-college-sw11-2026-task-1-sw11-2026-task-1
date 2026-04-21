@@ -41,48 +41,35 @@ else:
     db.insert({'settings': game_settings, 'colours': game_colours, 'sound_enabled': sound_enabled})
 
 def help_menu():
-    pass
+    os.system('cls' if os.name == 'nt' else 'clear')
+    print('''
+Welcome to the help menu.
+This game will not teach you how to play minesweeper. It can be done better by others, try google.
+If you want to change your settings, simply enter "settings" in the main menu. 
+Your settings will be saved, and they will persist across sessions. 
+When entering options in the settings menu, take care to use valid options, such as suggested in most submenus. 
+Have fun.\n    
+    ''')
+
+    input("Press enter to return to the main menu.")
 def settings_update():
     db.update({'settings': game_settings})
     db.update({'colours': game_colours})
     db.update({'sound_enabled': sound_enabled})
     #The following is for debug purposes only.
 def settings():
-    global sound_enabled
-    def sound_settings():
-        while True:
-            os.system('cls' if os.name == 'nt' else 'clear')
-            answer = input('Would you like game sounds? (Y/N, or press Enter to return) ')
-
-            if answer == "":
-                return None
-            elif answer.casefold() == 'y':
-                print("Sounds have been ENABLED.")
-                input('Press enter to return to the settings menu.')
-                return True
-            elif answer.casefold() == 'n':
-                print("Sounds have been DISABLED.")
-                input('Press enter to return to the settings menu.')
-                return False
-            elif answer.casefold() == 'r':
-                return None
-
-            print("Invalid option.")
-            input('Press enter to try again.')
-
     def symbol_settings():
         global game_settings
-        settings_update()
         while True:
             os.system('cls' if os.name == 'nt' else 'clear')
             print(f'''
-        Current symbols:
+Current symbols:
 
-        flag_symbol: {game_settings["flag_symbol"]}
-        mine symbol: {game_settings["mine symbol"]}
+flag_symbol: {game_settings["flag_symbol"]}
+mine symbol: {game_settings["mine symbol"]}
 
-        Type the name of the symbol you would like to change.
-        Press Enter or type R to return to the settings menu.
+Type the name of the symbol you would like to change.
+Press Enter or type R to return to the settings menu.
         ''')
             ui = input().strip()
 
@@ -100,7 +87,7 @@ def settings():
                 else:
                     game_settings[ui] = new_value
                     print(f'The new value for {ui} is {new_value}')
-
+                settings_update()
                 input('Press enter to continue.')
 
     def colour_settings(): #TODO: clean up valid colours
@@ -109,28 +96,25 @@ def settings():
         while True:
             os.system('cls' if os.name == 'nt' else 'clear')
             print(f'''
-        Current colours:
-        
-        valid colours: {VALID_COLOURS} 
+Current colours:
 
-        background: {game_colours["background"]}
-        text: {game_colours["text"]}
-        flag: {game_colours["flag"]}
-        mine: {game_colours["mine"]}
-        title: {game_colours["title"]}
-        mine_count: {game_colours["mine_count"]}
-        timer_colour: {game_colours["timer_colour"]}
-        1: {game_colours["1"]}
-        2: {game_colours["2"]}
-        3: {game_colours["3"]}
-        4: {game_colours["4"]}
-        5: {game_colours["5"]}
-        6: {game_colours["6"]}
-        7: {game_colours["7"]}
-        8: {game_colours["8"]}
+valid colours: {VALID_COLOURS} 
 
-        Type the name of the colour setting you would like to change.
-        Press Enter or type R to return to the settings menu.
+text: {game_colours["text"]}
+flag: {game_colours["flag"]}
+mine: {game_colours["mine"]}
+mine_count: {game_colours["mine_count"]}
+1: {game_colours["1"]}
+2: {game_colours["2"]}
+3: {game_colours["3"]}
+4: {game_colours["4"]}
+5: {game_colours["5"]}
+6: {game_colours["6"]}
+7: {game_colours["7"]}
+8: {game_colours["8"]}
+
+Type the name of the colour setting you would like to change.
+Press Enter or type R to return to the settings menu.
         ''')
             ui = input().strip()
 
@@ -145,33 +129,30 @@ def settings():
 
                 if new_value == "":
                     print("No changes made.")
+                elif new_value.casefold() not in VALID_COLOURS:
+                    print("That is an invalid colour")
+                    input("Press enter to retry.")
                 else:
-                    game_colours[ui] = new_value
-                    print(f'The new value for {ui} is {new_value}')
-
-                input('Press enter to continue.')
+                    game_colours[ui] = new_value.casefold()
+                    print(f'The new value for {ui} is {new_value.casefold()}')
+                    settings_update()
+                    input('Press enter to continue.')
 
     while True:
         os.system('cls' if os.name == 'nt' else 'clear')
         print('''
-    Settings:
-    Choose a category:
+Settings:
+Choose a category:
 
-    [1]: Colour customisation
-    [2]: Sound options
-    [3]: Symbol customisation
+[1]: Colour customisation
+[2]: Symbol customisation
 
-    [R]: Return
+[R]: Return
     ''')
 
         option = input().strip()
 
         if option == "2":
-            new_sound_value = sound_settings()
-            if new_sound_value is not None:
-                sound_enabled = new_sound_value
-
-        elif option == "3":
             symbol_settings()
 
         elif option == "1":
@@ -194,6 +175,9 @@ def main_menu(invoked_from):  # This (mediocre) code checks if the main menu is 
     if invoked_from == "ingame":
         option = "Return"
         option_key = "R"
+    elif invoked_from == "startup":
+        option = "Quit"
+        option_key = "Q"
     else:
         option = "Quit"
         option_key = "Q"
@@ -201,15 +185,15 @@ def main_menu(invoked_from):  # This (mediocre) code checks if the main menu is 
     while True:
         os.system('cls' if os.name == 'nt' else 'clear')
         print(f'''Welcome to minesweeper - terminal edition.
-          Select a difficulty by entering the associated number, or enter a command.
+Select a difficulty by entering the associated number, or enter a command.
 
-          [1]: Easy
-          [2]: Medium
-          [3]: Hard
+[1]: Easy
+[2]: Medium
+[3]: Hard
 
-          [{option_key}]: {option}
+[{option_key}]: {option}
 
-          For information on how to play this game, and commands supported in this menu, type '?'.\n''')
+For information on how to play this game, and commands supported in this menu, type '?'.\n''')
 
         command_input = input("Select an option or enter a command:\n").strip()
         handler = dispatch_table.get(command_input)  # Uses get to get the input command from the dispatch table.
@@ -225,5 +209,5 @@ def main_menu(invoked_from):  # This (mediocre) code checks if the main menu is 
                 print("Command not recognised.")
                 input("Press enter to continue.")
 
-difficulty=main_menu(1)
+difficulty=main_menu("startup")
 game.run(difficulty, game_settings, game_colours,)

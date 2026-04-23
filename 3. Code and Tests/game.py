@@ -150,8 +150,7 @@ def check_win_condition(visible_board, total_mines):
     return hidden_or_flagged == total_mines
 
 
-def handle_reveal(data_board, visible_board, cursor_row, cursor_col,
-                  total_mines, start_time):
+def handle_reveal(data_board, visible_board, cursor_row, cursor_col,total_mines, start_time):
     """
     Process a reveal action on the given cell.
 
@@ -217,8 +216,7 @@ def handle_flag(visible_board, cursor_row, cursor_col, current_flags, total_mine
 # Display
 # =============================================================================
 
-def draw_board(stdscr, visible_board, cursor_pos, flags_placed, time_elapsed,
-               total_mines, settings):
+def draw_board(stdscr, visible_board, cursor_pos, flags_placed, time_elapsed,total_mines, settings):
     """Render the full game board, header, and HUD to the terminal."""
     stdscr.clear()
     rows, cols                      = visible_board.shape

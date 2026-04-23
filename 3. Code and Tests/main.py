@@ -14,11 +14,20 @@ if db.all():
     game_settings = data['settings']
     game_colours = data['colours']
     sound_enabled = data['sound_enabled']
+    
+    # Ensure all required keys exist (for backwards compatibility)
+    default_settings = {
+        "flag_symbol": "X",
+        "mine_symbol": "O",
+    }
+    for key, value in default_settings.items():
+        if key not in game_settings:
+            game_settings[key] = value
 else:
     # First run - use defaults and save to the database
     game_settings = {
         "flag_symbol": "X",
-        "mine symbol": "O",
+        "mine_symbol": "O",
     }
     sound_enabled = True
     game_colours = {
@@ -41,16 +50,23 @@ else:
     db.insert({'settings': game_settings, 'colours': game_colours, 'sound_enabled': sound_enabled})
 
 def help_menu():
-    os.system('cls' if os.name == 'nt' else 'clear')
-    print('''
-Welcome to the help menu.
-This game will not teach you how to play minesweeper. It can be done better by others, try google.
-If you want to change your settings, simply enter "settings" in the main menu. 
-Your settings will be saved, and they will persist across sessions. 
-When entering options in the settings menu, take care to use valid options, such as suggested in most submenus. 
-Have fun.\n    
-    ''')
+    help_text = f'''The following are symbols used to represent those
+found in other versions of minesweeper, as they will
+appear in game:
 
+{game_settings["flag_symbol"]} - flagged cell
+{game_settings["mine_symbol"]} - mine
+
+The appearance of your symbols are customisable, this can be done by typing the 'settings' command in the main menu.
+'''
+    os.system('cls' if os.name == 'nt' else 'clear')
+    ui = input("Are you familiar with the rules of minesweeper? (y/n) ")
+    if ui.casefold() != "y":
+        print("Here's a video that explains the rules:")
+        print("https://www.youtube.com/watch?v=dvvrOeITzG8")
+        print(help_text)
+    else:
+        print(help_text)
     input("Press enter to return to the main menu.")
 def settings_update():
     db.update({'settings': game_settings})
@@ -65,8 +81,8 @@ def settings():
             print(f'''
 Current symbols:
 
-flag_symbol: {game_settings["flag_symbol"]}
-mine symbol: {game_settings["mine symbol"]}
+flag symbol: {game_settings["flag_symbol"]}
+mine symbol: {game_settings["mine_symbol"]}
 
 Type the name of the symbol you would like to change.
 Press Enter or type R to return to the settings menu.
